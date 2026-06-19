@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingia — Mfumo Wangu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      background: #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo .icon { font-size: 44px; margin-bottom: 8px; }
+    .logo h1 { font-size: 22px; font-weight: 600; color: #1a1a2e; }
+    .logo p { font-size: 13px; color: #888; margin-top: 4px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #222;
+      background: #fafafa;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #534AB7; background: #fff; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #534AB7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background .2s;
+    }
+    .btn:hover { background: #3C3489; }
+
+    .error {
+      background: #fff0f0;
+      border: 1px solid #ffcccc;
+      color: #cc2222;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Dashboard */
+    #dashboard { display: none; max-width: 500px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .topbar h2 { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+
+    .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .badge.admin { background: #EEEDFE; color: #3C3489; }
+    .badge.user  { background: #E1F5EE; color: #085041; }
+
+    .logout {
+      font-size: 13px;
+      color: #888;
+      background: none;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    .logout:hover { color: #cc2222; border-color: #ffcccc; }
+
+    .info-box {
+      background: #f8f8ff;
+      border: 1px solid #e0defc;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    /* Admin panel */
+    .admin-panel {
+      background: #EEEDFE;
+      border: 1px solid #CEC BF6;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .admin-panel h3 { font-size: 15px; font-weight: 600; color: #3C3489; margin-bottom: 14px; }
+    .admin-panel input { border-color: #AFA9EC; margin-bottom: 12px; }
+    .admin-panel .btn { background: #3C3489; }
+
+    /* User view */
+    .user-msg { text-align: center; padding: 30px 20px; }
+    .user-msg .icon { font-size: 40px; margin-bottom: 14px; }
+    .user-msg p { color: #555; font-size: 15px; line-height: 1.7; }
+    .user-msg .note { margin-top: 12px; font-size: 12px; color: #aaa; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="card" id="login-card">
+  <div class="logo">
+    <div class="icon">🔐</div>
+    <h1>Karibu</h1>
+    <p>Ingia kwenye akaunti yako</p>
+  </div>
+
+  <div class="error" id="error-msg">Jina la mtumiaji au nywila si sahihi. Jaribu tena.</div>
+
+  <label>Jina la mtumiaji</label>
+  <input type="text" id="username" placeholder="Weka jina lako..." />
+
+  <label>Nywila</label>
+  <input type="password" id="password" placeholder="Weka nywila..." />
+
+  <button class="btn" onclick="login()">Ingia →</button>
+</div>
+
+<!-- DASHBOARD (baada ya kuingia) -->
+<div class="card" id="dashboard">
+  <div class="topbar">
+    <div>
+      <h2 id="welcome-text">Karibu!</h2>
+      <span class="badge" id="role-badge"></span>
+    </div>
+    <button class="logout" onclick="logout()">Toka</button>
+  </div>
+
+  <div class="info-box">
+    Umeingia kwa mafanikio! 🎉
+  </div>
+
+  <!-- Admin anapata paneli ya kuhariri -->
+  <div id="admin-section" style="display:none">
+    <div class="admin-panel">
+      <h3>⚙️ Paneli ya Admin</h3>
+      <label>Hariri ujumbe unaoonekana kwa watumiaji:</label>
+      <input type="text" id="admin-input" placeholder="Andika ujumbe mpya..." />
+      <button class="btn" onclick="saveMessage()">Hifadhi Ujumbe</button>
+    </div>
+  </div>
+
+  <!-- Mtumiaji wa kawaida anaona tu taarifa -->
+  <div id="user-section" style="display:none">
+    <div class="user-msg">
+      <div class="icon">📋</div>
+      <p id="public-message">Habari! Karibu kwenye mfumo wetu.</p>
+      <p class="note">Wewe ni mtumiaji wa kawaida. Wasiliana na admin kwa mabadiliko.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // BADILISHA HAPA: Weka jina na nywila unalotaka
+  // =============================================
+  const users = [
+    { username: "admin",    password: "admin123", role: "admin" },
+    { username: "mtumiaji", password: "pass456",  role: "user"  }
+  ];
+  // =============================================
+
+  let publicMessage = "Habari! Karibu kwenye mfumo wetu.";
+
+  function login() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value;
+    const found = users.find(x => x.username === u && x.password === p);
+
+    if (!found) {
+      document.getElementById('error-msg').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('error-msg').style.display = 'none';
+    document.getElementById('login-card').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+
+    document.getElementById('welcome-text').textContent = "Karibu, " + found.username + "!";
+    const badge = document.getElementById('role-badge');
+    badge.textContent = found.role === 'admin' ? '👑 Admin' : '👤 Mtumiaji';
+    badge.className = 'badge ' + found.role;
+
+    document.getElementById('admin-section').style.display = found.role === 'admin' ? 'block' : 'none';
+    document.getElementById('user-section').style.display  = found.role === 'user'  ? 'block' : 'none';
+    document.getElementById('public-message').textContent = publicMessage;
+  }
+
+  function saveMessage() {
+    const msg = document.getElementById('admin-input').value.trim();
+    if (msg) {
+      publicMessage = msg;
+      alert('✅ Ujumbe umehifadhiwa! Watumiaji wataona ujumbe huu.');
+    }
+  }
+
+  function logout() {
+    document.getElementById('login-card').style.display = 'block';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+
+</body>
+</html>
