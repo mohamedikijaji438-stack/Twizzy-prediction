@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twizzy | SportyBet Predictions</title>
+    <style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.container{background:rgba(255,255,255,0.05);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);border-radius:30px;padding:30px 25px;max-width:700px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+.logo{text-align:center;margin-bottom:20px}
+.logo h1{color:#f0a500;font-size:2rem}
+.logo p{color:#aaa;font-size:0.9rem}
+.tabs{display:flex;gap:8px;margin-bottom:18px;background:rgba(0,0,0,0.3);border-radius:50px;padding:4px}
+.tab-btn{flex:1;padding:10px;border:none;border-radius:50px;font-weight:bold;cursor:pointer;background:transparent;color:#aaa;transition:0.3s;font-size:0.9rem}
+.tab-btn.active{background:#f0a500;color:#0a0a1a}
+.form{display:none;flex-direction:column;gap:12px}
+.form.active{display:flex}
+.form input,.form textarea,.form select{width:100%;padding:12px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:#fff;font-size:0.95rem}
+.form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:#f0a500}
+.form input::placeholder,.form textarea::placeholder{color:#888}
+.form select option{background:#1a1a36}
+.btn{padding:12px;border:none;border-radius:50px;font-weight:bold;font-size:1rem;cursor:pointer;transition:0.3s;background:#f0a500;color:#0a0a1a;margin-top:6px}
+.btn:hover{transform:scale(1.02);box-shadow:0 0 20px rgba(240,165,0,0.4)}
+.btn-secondary{background:rgba(255,255,255,0.1);color:#ddd}
+.btn-success{background:#2ecc71;color:#000}
+.btn-whatsapp{background:#25D366;color:#fff}
+.message{text-align:center;font-size:0.9rem;font-weight:600;margin-top:8px;min-height:25px}
+.message.success{color:#2ecc71}
+.message.error{color:#e74c3c}
+.hidden{display:none}
+.dashboard{text-align:center}
+.dashboard h2{color:#f0a500;font-size:1.4rem}
+.user-badge{display:inline-block;background:#f0a500;color:#0a0a1a;padding:4px 18px;border-radius:30px;font-weight:bold;margin:8px 0;font-size:0.9rem}
+.admin-badge{background:#e74c3c;color:#fff}
+.prediction-box{background:rgba(0,0,0,0.3);border-radius:12px;padding:15px;margin:12px 0;max-height:450px;min-height:200px;overflow-y:auto;text-align:left}
+.pred-item{background:rgba(255,255,255,0.07);padding:15px;border-radius:10px;margin-bottom:12px;border-left:4px solid #f0a500}
+.pred-item .match{font-weight:bold;color:#f0a500;font-size:1.15rem}
+.pred-item .market{display:inline-block;padding:4px 14px;border-radius:20px;font-size:0.8rem;font-weight:bold;margin:5px 0;background:#2a2a5a;color:#ddd}
+.pred-item .result{display:inline-block;padding:4px 14px;border-radius:20px;font-size:0.8rem;font-weight:bold;margin:5px 5px;background:#f0a500;color:#000}
+.pred-item .time{float:right;color:#888;font-size:0.7rem}
+.pred-item .content{color:#ddd;font-size:1rem;margin-top:8px;line-height:1.5}
+.pred-item .author{color:#888;font-size:0.75rem;margin-top:6px}
+.admin-form{background:rgba(0,0,0,0.3);padding:18px;border-radius:12px;margin-top:15px;border:2px solid #f0a500}
+.admin-form h5{color:#f0a500;margin-bottom:10px;font-size:1.1rem}
+.admin-form textarea{min-height:80px}
+.payment-box{background:rgba(0,0,0,0.3);padding:18px;border-radius:12px;margin:12px 0;border:2px solid #f0a500}
+.payment-box .amount{font-size:2rem;color:#f0a500;font-weight:bold}
+.payment-box input{width:100%;padding:12px;margin:8px 0;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff}
+.live-box{background:rgba(0,0,0,0.3);border-radius:12px;padding:15px;margin:12px 0;border:1px solid #2ecc71;text-align:center}
+.live-box .live-link{display:inline-block;background:#2ecc71;color:#000;padding:12px 30px;border-radius:50px;text-decoration:none;font-weight:bold;margin-top:8px}
+.channel-box{background:rgba(0,0,0,0.3);padding:15px;border-radius:12px;margin:12px 0;border:2px solid #25D366;text-align:center}
+.channel-box .btn-join{background:#25D366;color:#fff;padding:12px 30px;border-radius:50px;display:inline-block;margin-top:8px;text-decoration:none;font-weight:bold}
+.footer{text-align:center;margin-top:20px;color:#666;font-size:0.75rem;border-top:1px solid rgba(255,255,255,0.05);padding-top:15px}
+.footer span{color:#f0a500}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+<div class="logo"><h1>⚽ Twizzy Predict</h1><p>SportyBet Predictions + Live Scores</p></div>
+<div class="tabs" id="tabContainer">
+<button class="tab-btn active" onclick="switchTab('login')">🔑 Login</button>
+<button class="tab-btn" onclick="switchTab('register')">📝 Register</button>
+</div><!-- LOGIN -->
+<div class="form active" id="loginForm">
+<input type="text" id="loginUsername" placeholder="Jina au Email">
+<input type="password" id="loginPassword" placeholder="Nywila">
+<button class="btn" onclick="loginUser()">🔓 Ingia</button>
+<div class="message" id="loginMessage"></div>
+<button class="btn btn-secondary" onclick="switchTab('register')">Bado hujajiandikisha? Sajili</button>
+</div>
+
+<!-- REGISTER -->
+<div class="form" id="registerForm">
+<input type="text" id="regUsername" placeholder="Jina la mtumiaji">
+<input type="email" id="regEmail" placeholder="Barua pepe">
+<input type="text" id="regPhone" placeholder="Namba ya simu">
+<input type="password" id="regPassword" placeholder="Nywila (4+)">
+<button class="btn" onclick="registerUser()">✅ Jisajili</button>
+<div class="message" id="registerMessage"></div>
+<button class="btn btn-secondary" onclick="switchTab('login')">Tayari una akaunti? Ingia</button>
+</div><!-- DASHBOARD -->
+<div class="dashboard hidden" id="dashboard">
+<h2>👋 Karibu, <span id="dashUsername"></span></h2>
+<div id="dashBadge" class="user-badge">🧑 Mtumiaji</div>
+
+<!-- WHATSAPP CHANNEL -->
+<div class="channel-box">
+<p style="color:#25D366;font-weight:bold;">📢 Jiunge na Channel Yetu ya WhatsApp</p>
+<p style="color:#888;font-size:0.9rem;">Pata updates za mechi na predictions za haraka</p>
+<a href="https://whatsapp.com/channel/0029VaTwizzy" target="_blank" class="btn-join">💬 Jiunge WhatsApp Channel</a>
+</div>
+
+<!-- LIVE SCORES - SASA NI MFANO (DUMMY) + LINK -->
+<div class="live-box">
+<h4 style="color:#2ecc71;">📺 Matokeo ya Moja kwa Moja</h4>
+<p style="color:#888;font-size:0.9rem;">Mfano wa matokeo ya mechi zilizopita:</p>
+<div style="text-align:left;background:rgba(0,0,0,0.3);padding:10px;border-radius:8px;margin:8px 0;color:#ddd;">
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:6px 0;"><span>Simba 2 - 1 Yanga</span><span style="color:#2ecc71;">✅ Imeisha</span></div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:6px 0;"><span>Azam 0 - 0 Mbeya</span><span style="color:#f39c12;">⏳ Inaendelea</span></div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:6px 0;"><span>Young Africans 3 - 2 KMC</span><span style="color:#2ecc71;">✅ Imeisha</span></div>
+<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Dodoma 1 - 1 Tanzania Prisons</span><span style="color:#2ecc71;">✅ Imeisha</span></div>
+</div>
+<p style="color:#888;font-size:0.7rem;">Ili kuona matokeo halisi, bonyeza hapa chini:</p>
+<a href="https://www.flashscore.com/" target="_blank" class="live-link">🔗 Fungua FlashScore (kama mtandao upo)</a>
+</div>
+
+<!-- MALIPO -->
+<div id="paymentSection" class="payment-box">
+<p style="color:#f0a500;font-weight:bold;">💰 Malipo Inahitajika</p>
+<p>Lipa <span class="amount">TSh 1,000</span> kuona predictions</p>
+<p style="color:#888;font-size:0.8rem;">Namba: <strong>0755950889</strong> (Twizzy)</p>
+<input type="text" id="paymentRef" placeholder="Weka kumbukumbu (Jina lako)">
+<button class="btn btn-success" onclick="confirmPayment()">✅ Thibitisha Malipo</button>
+<div class="message" id="paymentMessage"></div>
+</div>
+
+<!-- PREDICTIONS -->
+<div style="margin:15px 0;">
+<h4 style="color:#f0a500;font-size:1.2rem;">📊 Utabiri wa Mechi</h4>
+<div class="prediction-box" id="predictionList"><p style="color:#888;">Hakuna ubashiri.</p></div>
+
+<!-- ADMIN FORM -->
+<div id="adminForm" class="admin-form hidden">
+<h5>✍️ Chapisha Utabiri Mpya</h5>
+<input type="text" id="matchInput" placeholder="Mechi (Simba vs Yanga)">
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<select id="marketSelect" style="flex:1;min-width:120px;">
+<option value="1X2">1X2</option>
+<option value="Over 2.5">Over 2.5</option>
+<option value="Under 2.5">Under 2.5</option>
+<option value="BTTS">BTTS</option>
+<option value="Double Chance">Double Chance</option>
+<option value="Both Halves">Both Halves</option>
+</select>
+<select id="resultSelect" style="flex:1;min-width:120px;">
+<option value="Home">🏠 Nyumbani</option>
+<option value="Draw">🤝 Sare</option>
+<option value="Away">🚀 Ugenini</option>
+</select>
+</div>
+<textarea id="predDesc" rows="4" placeholder="Maelezo ya uchambuzi..."></textarea>
+<button class="btn" onclick="addPrediction()">📤 Chapisha</button>
+<div class="message" id="predMsg"></div>
+</div>
+</div>
+<button class="btn btn-secondary" onclick="logoutUser()">🚪 Toka</button>
+</div>
+<div class="footer">&copy; 2026 <span>Twizzy</span> 📞 +255 795 950 889</div>
+</div><script>
+let users=[], preds=[], currentUser=null, paidUsers=[];
+const ADMIN='Twizzy', ADMIN_PW='admin123';
+
+function loadData(){
+users=JSON.parse(localStorage.getItem('twizzy_users')||'[]');
+preds=JSON.parse(localStorage.getItem('twizzy_preds')||'[]');
+paidUsers=JSON.parse(localStorage.getItem('twizzy_paid')||'[]');
+if(!users.find(u=>u.username===ADMIN)){
+users.push({username:ADMIN,email:'admin@twizzy.com',phone:'+255795950889',password:ADMIN_PW,isAdmin:true});
+localStorage.setItem('twizzy_users',JSON.stringify(users));
+}
+if(preds.length===0){
+preds=[{id:1,match:'Simba vs Yanga',market:'1X2',result:'Home',desc:'Simba wana nguvu nyumbani. Matokeo 2-1.',author:ADMIN,time:new Date().toLocaleString()}];
+localStorage.setItem('twizzy_preds',JSON.stringify(preds));
+}
+}
+function saveUsers(){localStorage.setItem('twizzy_users',JSON.stringify(users));}
+function savePreds(){localStorage.setItem('twizzy_preds',JSON.stringify(preds));}
+function savePaid(){localStorage.setItem('twizzy_paid',JSON.stringify(paidUsers));}
+
+function switchTab(tab){
+document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+document.querySelectorAll('.form').forEach(f=>f.classList.remove('active'));
+if(tab==='login'){
+document.querySelector('.tab-btn:first-child').classList.add('active');
+document.getElementById('loginForm').classList.add('active');
+}else{
+document.querySelector('.tab-btn:last-child').classList.add('active');
+document.getElementById('registerForm').classList.add('active');
+}
+document.getElementById('loginMessage').textContent='';
+document.getElementById('registerMessage').textContent='';
+}
+
+function registerUser(){
+const u=document.getElementById('regUsername').value.trim();
+const e=document.getElementById('regEmail').value.trim();
+const p=document.getElementById('regPhone').value.trim();
+const pw=document.getElementById('regPassword').value.trim();
+const msg=document.getElementById('registerMessage');
+if(!u||!e||!p||!pw){msg.className='message error';msg.textContent='❌ Jaza zote!';return;}
+if(pw.length<4){msg.className='message error';msg.textContent='❌ Nywila 4+!';return;}
+if(users.find(x=>x.username.toLowerCase()===u.toLowerCase())){msg.className='message error';msg.textContent='❌ Jina lipo!';return;}
+if(users.find(x=>x.email.toLowerCase()===e.toLowerCase())){msg.className='message error';msg.textContent='❌ Email ipo!';return;}
+users.push({username:u,email:e,phone:p,password:pw,isAdmin:false});
+saveUsers();
+msg.className='message success';
+msg.textContent='✅ Karibu '+u+'! Ingia sasa.';
+document.getElementById('regUsername').value='';
+document.getElementById('regEmail').value='';
+document.getElementById('regPhone').value='';
+document.getElementById('regPassword').value='';
+setTimeout(()=>{switchTab('login');msg.textContent='';},1500);
+}
+
+function loginUser(){
+const inp=document.getElementById('loginUsername').value.trim();
+const pw=document.getElementById('loginPassword').value.trim();
+const msg=document.getElementById('loginMessage');
+if(!inp||!pw){msg.className='message error';msg.textContent='❌ Jaza zote!';return;}
+if(inp===ADMIN && pw===ADMIN_PW){
+currentUser={username:ADMIN,email:'admin@twizzy.com',phone:'+255795950889',isAdmin:true};
+showDashboard();msg.textContent='';return;
+}
+const found=users.find(u=>(u.username.toLowerCase()===inp.toLowerCase()||u.email.toLowerCase()===inp.toLowerCase())&&u.password===pw);
+if(found){currentUser=found;showDashboard();msg.textContent='';}
+else {msg.className='message error';msg.textContent='❌ Jina au nywila si sahihi!';}
+}
+
+function showDashboard(){
+document.getElementById('loginForm').classList.remove('active');
+document.getElementById('registerForm').classList.remove('active');
+document.getElementById('tabContainer').style.display='none';
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('dashUsername').textContent=currentUser.username;
+const badge=document.getElementById('dashBadge');
+if(currentUser.isAdmin){badge.textContent='👑 Admin';badge.classList.add('admin-badge');}
+else {badge.textContent='🧑 User';badge.classList.remove('admin-badge');}
+if(currentUser.isAdmin){
+document.getElementById('adminForm').classList.remove('hidden');
+}else{
+document.getElementById('adminForm').classList.add('hidden');
+}
+if(currentUser.isAdmin || paidUsers.includes(currentUser.username)){
+document.getElementById('paymentSection').style.display='none';
+}else{
+document.getElementById('paymentSection').style.display='block';
+}
+renderPredictions();
+}
+
+function renderPredictions(){
+const container=document.getElementById('predictionList');
+if(preds.length===0){container.innerHTML='<p style="color:#888;">Hakuna ubashiri.</p>';return;}
+let html='';
+preds.forEach(p=>{
+html+='<div class="pred-item">';
+html+='<div><span class="match">'+p.match+'</span> <span class="time">'+p.time+'</span></div>';
+html+='<span class="market">'+p.market+'</span> <span class="result">'+p.result+'</span>';
+html+='<div class="content">'+p.desc+'</div>';
+html+='<div class="author">Imetolewa na: '+p.author+'</div>';
+html+='</div>';
+});
+container.innerHTML=html;
+}
+
+function confirmPayment(){
+const ref=document.getElementById('paymentRef').value.trim();
+const msg=document.getElementById('paymentMessage');
+if(!ref){msg.className='message error';msg.textContent='❌ Weka kumbukumbu!';return;}
+if(!paidUsers.includes(currentUser.username)){
+paidUsers.push(currentUser.username);
+savePaid();
+}
+msg.className='message success';
+msg.textContent='✅ Malipo yamethibitishwa! Sasa unaweza kuona predictions.';
+document.getElementById('paymentSection').style.display='none';
+renderPredictions();
+setTimeout(()=>{msg.textContent='';},2000);
+}
+
+function addPrediction(){
+if(!currentUser||!currentUser.isAdmin){alert('Wewe si Admin!');return;}
+const match=document.getElementById('matchInput').value.trim();
+const market=document.getElementById('marketSelect').value;
+const result=document.getElementById('resultSelect').value;
+const desc=document.getElementById('predDesc').value.trim();
+const msg=document.getElementById('predMsg');
+if(!match||!desc){msg.className='message error';msg.textContent='❌ Jaza mechi na maelezo!';return;}
+preds.unshift({id:Date.now(),match,market,result,desc,author:currentUser.username,time:new Date().toLocaleString()});
+savePreds();
+renderPredictions();
+document.getElementById('matchInput').value='';
+document.getElementById('predDesc').value='';
+msg.className='message success';
+msg.textContent='✅ Utabiri umechapishwa!';
+setTimeout(()=>{msg.textContent='';},2000);
+}
+
+function logoutUser(){
+currentUser=null;
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('tabContainer').style.display='flex';
+document.getElementById('loginForm').classList.add('active');
+document.getElementById('loginUsername').value='';
+document.getElementById('loginPassword').value='';
+document.getElementById('loginMessage').textContent='';
+switchTab('login');
+}
+
+window.onload=function(){loadData();switchTab('login');};
+</script>
+</body>
+</html>
